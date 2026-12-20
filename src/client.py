@@ -4,6 +4,7 @@ from claude_agent_sdk import (
     ClaudeAgentOptions,
     ResultMessage,
     query,
+    ResultError
 )
 import tempfile
 from pathlib import Path
@@ -37,18 +38,24 @@ async def ask(llm_model: str, prompt: str) -> dict:
         },
     )
 
-    async for message in query(prompt=prompt, options=options):
-        if isinstance(message, AssistantMessage):
-            answered_by = message.model
-        elif isinstance(message, ResultMessage):
-            response = {
-                "result": message.result,
-                "is_error": message.is_error,
-                "stop_reason": message.stop_reason,
-                "usage": message.usage,
-                "duration_ms": message.duration_ms,
-            }
+    try:
+        async for message in query(prompt=prompt, options=options):
+            if isinstance(message, AssistantMessage):
+                answered_by = message.model
+            elif isinstance(message, ResultMessage):
+                response = {
+                    "result": message.result,
+                    "is_error": message.is_error,
+                    "stop_reason": message.stop_reason,
+                    "usage": message.usage,
+                    "duration_ms": message.duration_ms,
+                }
 
+    except ResultError:
+        # A refusal is a result. Any other error stops the program.
+        if response is None or response["stop_reason"] != "refusal":
+            raise
+    
     if response is None:
         raise RuntimeError("Claude returned no result message")
 
