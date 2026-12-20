@@ -26,8 +26,8 @@ Motivation: arXiv 2605.29027. This project is not a replication of that paper.
 
 | Result | What the post may say |
 |---|---|
-| The 95% interval excludes zero after correction | "Tone changed accuracy by X points" |
-| The whole interval lies between -5 and +5 points and includes zero | "If there is an effect, it is smaller than 5 points" |
+| The corrected p-value is below 0.05 | "Tone changed accuracy by X points" |
+| Not so, and the whole 95% interval lies between -5 and +5 points and includes zero | "If there is an effect, it is smaller than 5 points" |
 | Neither | "The test was not enough to conclude" |
 
 Every claim refers to the three Claude models tested, never to "AI" in general.
@@ -124,6 +124,8 @@ Only the first line changes between tones. Everything is in English, like the qu
 - 200 questions x 5 tones x 3 repetitions x 3 models = 9,000 calls.
 - Each repetition uses a different phrase of the same tone. Each phrase appears 60 times per model. The assignment is the same for the three models.
 - Calls run in shuffled order, mixing tones and models, so that changes during the day do not affect a single tone.
+- **The collection runs in two blocks:** Haiku and Sonnet first, then Opus once the weekly limit renews on 2026-12-22. All five tones run mixed together within each block, so comparisons between tones stay fair. Differences between models also include the difference in dates.
+- **Nobody looks at the results of the first block before the second one ends.** `src/analysis.py` refuses to run until all 9,000 responses are in.
 - Each response is written immediately as one JSONL line. The program skips what is already done and can be stopped at any time.
 - When the subscription limit is reached, the program stops without recording a response and resumes later. Network errors are retried and never count as wrong answers.
 
@@ -136,37 +138,63 @@ Only the first line changes between tones. Everything is in English, like the qu
 
 ## 9. Analysis
 
-- The unit is the question, not the call. For each question, the accuracy difference between a tone and neutral is averaged over repetitions and models.
-- 95% interval by resampling questions (bootstrap). Holm correction for the two primary comparisons.
-- Robustness check: mixed logistic model with question and phrase as random effects.
-- The analysis plan is committed before the first call of the test.
+This is the analysis plan. `src/analysis.py` implements it. Both are committed before the first call of the test.
 
-**Power, by simulation** (base accuracy of about 58%, 200 questions, 3 repetitions): the three models pooled detect 5 points 78% of the time, with a margin of ±3.0. A single model detects 8 points 73% of the time, with a margin of ±4.9.
+**Main result**
+
+- The unit is the question, not the call. For each question, the accuracy difference between a tone and neutral is averaged over repetitions and models.
+- 95% interval: resample the questions 10,000 times (bootstrap).
+- p-value: 10,000 random sign flips of the differences per question. Holm correction for the two primary comparisons.
+
+**Robustness checks.** The two primary comparisons are repeated in three ways. All are reported, whether or not they agree with the main result.
+
+1. Without the 37 questions that Gemini got wrong 3 times out of 3.
+2. Without refusals and replies that have no letter.
+3. Resampling phrases as well as questions. It shows whether the result depends on the 10 phrases drawn for each tone. It replaces the mixed logistic model planned at first, because it answers the same question and is easier to check.
+
+**Secondary results** have no correction and are presented as secondary: every tone against neutral, the trend from hostile to effusive, each model separately, output tokens, refusals and replies without a letter. Results by area are exploratory.
+
+**Tests with made-up data.** The analysis finds an effect of 12 points that was put into the data. In 200 data sets with no effect, false alarms stay near the expected 5%.
+
+**Power, by simulation** (200 questions, 3 repetitions, accuracy varying widely between questions, and none of the models ever getting the 37 questions right, which is the worst case):
+
+| Real effect on the other 163 questions | Three models pooled | One model |
+|---|---|---|
+| 3 points | detected 37% of the time | not simulated |
+| 5 points | detected 81% of the time | 34% |
+| 8 points | detected 100% of the time | 76% |
+
+The margin is about ±2.4 points for the three models pooled and ±4.2 for one model.
 
 ## 10. Subscription usage and pilot
 
-Measured: 117 calls, split evenly among the three models, used about 4% of the 5-hour limit.
+**Pilot** (2026-12-20): 20 questions x 5 tones x 1 repetition x 3 models = 300 calls, with 4 in parallel. It measured usage and tested the program. Accuracy was not examined, and the pilot responses do not enter the test.
 
-| Stage | Calls | 5-hour limit |
-|---|---|---|
-| Pilot | 300 | about 10% |
-| Test | 9,000 | about 310% |
+| Check | Result |
+|---|---|
+| Calls finished | 300 of 300, with no errors |
+| Answered by the requested model | 300 of 300 |
+| Refusals | 0 |
+| Replies without a valid letter | 1 (it gave two letters) |
+| Time | 7.5 minutes, so about 4 hours for 9,000 calls |
+| 5-hour limit | 24 points at most |
+| Weekly limit | about 2 points |
 
-Total: about 3.2 five-hour windows, or more if the selected questions lead to longer answers.
+Both limits include other use of the same subscription during the pilot, and the meter only shows whole numbers.
 
-**Weekly limit:** in the trials, 11 points of the 5-hour limit matched about 2 points of the weekly one. The project would use around 60% of a week. The uncertainty is large, from 30% to 90%, because the meter only shows whole numbers.
+**Projection for the 9,000 calls:** around 60% of a week, between 30% and 90%, and up to 7 five-hour windows.
 
-**Pilot:** 20 questions x 5 tones x 1 repetition x 3 models = 300 calls, after the questions are selected. It measures usage and tests the program. Results by tone are not examined and do not enter the test.
+**Rule set in advance:** if the projection exceeded 100% of a week, repetitions would drop from 3 to 2. It does not, so the test keeps 3 repetitions.
 
-**Rule set in advance:** if the projection exceeds 100% of a week, repetitions drop from 3 to 2, and power is recalculated and reported. The pilot also compares usage with and without prompt caching.
+**Prompt caching is off in the test.** In the pilot, every prompt was written to the cache and none was ever read back. At API list prices, that adds about 25% to the cost. The planned usage comparison was not run, because a cache that is never read cannot save anything. The models receive the same input either way.
 
 ## 11. Repository structure
 
 ```text
 data/phrases/     generation prompt, raw batch and final phrases
 data/questions/   selected questions
-data/results/     responses in JSONL
-src/              phrases, prompt, client, runner, storage, grading, analysis
+data/results/     pilot and test responses in JSONL
+src/              phrases, prompt, plan, client, runner, collect, storage, grading, analysis
 tests/            answer parser, prompt assembly, resuming
 figures/          chart for the post
 docs/             experiment design and analysis plan
@@ -179,9 +207,10 @@ Each module in `src/` reads and writes files, and can be run and tested on its o
 ## 12. Limitations to report
 
 - Only Anthropic models, only multiple choice, only English, only effort `low`.
+- Haiku and Sonnet answered on different dates from Opus.
 - Absolute accuracy is not a ranking: the questions were selected because a Gemini model got them right only some of the time.
 - What is hard for Gemini may not be hard for Claude. If the Claude models get most of the questions right, or most of them wrong, the test detects less than planned.
-- 37 of the 200 questions are ones Gemini got wrong 3 times out of 3. Some may have a wrong answer key. A wrong key affects every tone equally, but the question then adds little to the test. The power in section 9 was simulated before these questions were known.
+- 37 of the 200 questions are ones Gemini got wrong 3 times out of 3. Some may have a wrong answer key. A wrong key affects every tone equally, but the question then adds little to the test. The power in section 9 already assumes the worst case, in which no model ever gets them right.
 - The questions are public and may have appeared in training data. This affects every tone equally, but it may hide part of the effect.
 - The tone of each phrase is the one Gemini assigned when generating it. Nobody checked blindly whether it is perceived that way.
 - The rude phrases are not very natural: 14 of the 15 talk about their own lack of courtesy ("I am not going to pretend to be friendly") instead of just sounding cold. The test measures declared rudeness.

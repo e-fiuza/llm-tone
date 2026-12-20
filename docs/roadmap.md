@@ -58,15 +58,15 @@ Each stage: understand the goal, decide, write, review together, and only then m
   - Check that the key letter really points to the text of the correct answer.
   - Gemini's answers do not enter the test.
 
-## 7. Pilot
+## 7. Pilot (done)
 
 **Goal:** measure usage with 300 calls.
 
-- **Decide:** 3 or 2 repetitions, following the rule already written in the experiment design.
+- **Decided:** 3 repetitions, and prompt caching off.
 - **Watch out:** do not look at accuracy by tone. Seeing the result early influences later decisions.
 - **Done when:** there is a usage projection for the 9,000 calls.
 
-## 8. Analysis, before the data
+## 8. Analysis, before the data (done, except the chart)
 
 **Goal:** write the whole analysis using made-up data.
 
@@ -80,6 +80,7 @@ Each stage: understand the goal, decide, write, review together, and only then m
 
 **Goal:** run the 9,000 calls without changing anything else.
 
+- **Decided:** Haiku and Sonnet first, Opus after the weekly limit renews. Nobody looks at the results in between.
 - **Watch out:** no SDK, phrase or question updates midway. If something breaks, record it.
 - **Done when:** no call is missing.
 
