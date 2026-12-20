@@ -49,15 +49,14 @@ Each stage: understand the goal, decide, write, review together, and only then m
   - The shuffled order must be the same after resuming.
 - **Done when:** you stop it on purpose, resume, and the total adds up with no repeats.
 
-## 6. Questions and screening
+## 6. Questions (done)
 
 **Goal:** reach 200 questions, 50 per area, neither easy nor impossible.
 
-- **Decide:** the random seed; what to do with duplicate questions or questions that cite a missing figure.
+- **Decided:** Gemini chooses, not Claude, because Claude is being tested. The selection ran once, outside the repository. Only the chosen questions are kept, in `data/questions/final.json`.
 - **Watch out:**
   - Check that the key letter really points to the text of the correct answer.
-  - Screening answers do not enter the test.
-- **Done when:** the questions are saved, with the reason for each rejection.
+  - Gemini's answers do not enter the test.
 
 ## 7. Pilot
 

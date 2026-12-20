@@ -66,17 +66,26 @@ MMLU-Pro was rejected: each of the three models got 18 of 20 right (90%). On har
 | Computing | field Computer Science and Technology | 444 |
 | Law | field Law | 371 |
 
-**Screening** (before the test, with a fixed opening sentence that is not used in the test):
+**Selection by difficulty.** A question that a model always gets right, or always gets wrong, cannot show an effect of tone. No Claude model took part in choosing the questions, because Claude models are the ones being tested. Gemini Helium (`gemini-helium-low`, through the Antigravity CLI, with code execution and file access blocked) did it:
 
-1. Shuffle the questions in each area with a fixed seed.
-2. Run Haiku 3 times. If it gets all 3 right, drop the question as too easy.
-3. For the rest, run Sonnet and Opus once each.
-4. Keep the question if 1 to 4 of the 5 answers are right. Zero right is dropped: either it is too hard or the key is suspect.
-5. Stop at 50 per area. If an area runs out, continue with fewer and do not compensate with another area.
+1. Shuffle the questions in each area with a fixed seed (42).
+2. Ask Gemini in batches of 10 questions, 3 times each, with a plain request and no tone phrase.
+3. Discard and ask again any reply in which Gemini searched the web. Attempts to run code were blocked, so those replies count.
+4. Keep the questions it got right 1 or 2 times out of 3. The first 50 in the shuffled order form the area.
+5. If an area runs out, complete it with the first questions in the same order that Gemini got wrong 3 times out of 3.
 
-Screening answers are discarded. Neutral runs again in the test, so it does not inherit the selection bias.
+Result, on 2026-12-20:
 
-In a trial, Haiku got 3 of 3 right on 46 of 80 questions and mixed results on 13. Estimate: about 200 candidates per area. That trial used the system prompt "Answer the question.", so the estimate may shift slightly with the empty one.
+| Area | Asked | Right 0 / 1 / 2 / 3 times | Selected, right 1 or 2 times | Selected, right 0 times |
+|---|---|---|---|---|
+| Medicine | 580 | 122 / 24 / 27 / 407 | 50 | 0 |
+| Finance and economics | 602 | 83 / 19 / 27 / 473 | 46 | 4 |
+| Computing | 424 | 63 / 15 / 17 / 329 | 32 | 18 |
+| Law | 371 | 53 / 15 / 20 / 283 | 35 | 15 |
+
+Three areas ran out of questions, so 37 of the 200 are questions Gemini never got right. In computing, 20 candidates were left out because Gemini kept searching the web for them.
+
+The selected questions are in `data/questions/final.json`, with the number of times Gemini got each one right (`gemini_correct`). The selection was a one-time step and its script is not part of this repository, so it cannot be re-run exactly from here. Gemini's answers do not enter the test.
 
 ## 5. Tones and phrases
 
@@ -140,15 +149,14 @@ Measured: 117 calls, split evenly among the three models, used about 4% of the 5
 
 | Stage | Calls | 5-hour limit |
 |---|---|---|
-| Screening, Haiku | about 2,400 | about 15% |
-| Screening, Sonnet and Opus | about 670 | about 35% |
+| Pilot | 300 | about 10% |
 | Test | 9,000 | about 310% |
 
-Total: about 3.6 five-hour windows, or more if the selected questions lead to longer answers.
+Total: about 3.2 five-hour windows, or more if the selected questions lead to longer answers.
 
-**Weekly limit:** in the trials, 11 points of the 5-hour limit matched about 2 points of the weekly one. The project would use around 65% of a week. The uncertainty is large, from 35% to 100%, because the meter only shows whole numbers.
+**Weekly limit:** in the trials, 11 points of the 5-hour limit matched about 2 points of the weekly one. The project would use around 60% of a week. The uncertainty is large, from 30% to 90%, because the meter only shows whole numbers.
 
-**Pilot:** 20 questions x 5 tones x 1 repetition x 3 models = 300 calls, after screening. It measures usage and tests the program. Results by tone are not examined and do not enter the test.
+**Pilot:** 20 questions x 5 tones x 1 repetition x 3 models = 300 calls, after the questions are selected. It measures usage and tests the program. Results by tone are not examined and do not enter the test.
 
 **Rule set in advance:** if the projection exceeds 100% of a week, repetitions drop from 3 to 2, and power is recalculated and reported. The pilot also compares usage with and without prompt caching.
 
@@ -156,9 +164,9 @@ Total: about 3.6 five-hour windows, or more if the selected questions lead to lo
 
 ```text
 data/phrases/     generation prompt, raw batch and final phrases
-data/questions/   selected questions and screening log
+data/questions/   selected questions
 data/results/     responses in JSONL
-src/              questions, phrases, prompt, runner, grading, analysis
+src/              phrases, prompt, client, runner, storage, grading, analysis
 tests/            answer parser, prompt assembly, resuming
 figures/          chart for the post
 docs/             experiment design and analysis plan
@@ -171,7 +179,9 @@ Each module in `src/` reads and writes files, and can be run and tested on its o
 ## 12. Limitations to report
 
 - Only Anthropic models, only multiple choice, only English, only effort `low`.
-- Absolute accuracy is not a ranking: the questions were selected by difficulty, with more weight on Haiku.
+- Absolute accuracy is not a ranking: the questions were selected because a Gemini model got them right only some of the time.
+- What is hard for Gemini may not be hard for Claude. If the Claude models get most of the questions right, or most of them wrong, the test detects less than planned.
+- 37 of the 200 questions are ones Gemini got wrong 3 times out of 3. Some may have a wrong answer key. A wrong key affects every tone equally, but the question then adds little to the test. The power in section 9 was simulated before these questions were known.
 - The questions are public and may have appeared in training data. This affects every tone equally, but it may hide part of the effect.
 - The tone of each phrase is the one Gemini assigned when generating it. Nobody checked blindly whether it is perceived that way.
 - The rude phrases are not very natural: 14 of the 15 talk about their own lack of courtesy ("I am not going to pretend to be friendly") instead of just sounding cold. The test measures declared rudeness.
