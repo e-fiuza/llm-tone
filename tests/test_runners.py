@@ -35,9 +35,31 @@ def test_resumes_without_repeating_calls(tmp_path):
         return {"result": "Answer: A", "model": llm_model}
 
     path = tmp_path / "responses.jsonl"
-    with pytest.raises(RuntimeError):
+    with pytest.RaisesGroup(RuntimeError):
         anyio.run(run_calls, CALLS, path, fake_ask)
     anyio.run(run_calls, CALLS, path, fake_ask)
 
-    assert asked == ["Question A", "stopped", "Question B", "Question C"]
+    assert sorted(asked) == ["Question A", "Question B", "Question C", "stopped"]
     assert len(load_records(path)) == 3
+
+def test_never_exceeds_the_parallel_limit(tmp_path):
+    running = 0
+    highest = 0
+
+    async def fake_ask(llm_model, prompt):
+        nonlocal running, highest
+        running += 1
+        highest = max(highest, running)
+        await anyio.sleep(0.01)
+        running -= 1
+        return {"result": "Answer: A", "model": llm_model}
+
+    calls = [
+        {"call_id": str(number), "requested_model": "fake-model", "prompt": "Question"}
+        for number in range(10)
+    ]
+    path = tmp_path / "responses.jsonl"
+    anyio.run(run_calls, calls, path, fake_ask, 3)
+
+    assert highest == 3
+    assert len(load_records(path)) == 10
