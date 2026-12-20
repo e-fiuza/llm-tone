@@ -24,7 +24,7 @@ Each stage: understand the goal, decide, write, review together, and only then m
 
 **Goal:** select 10 phrases per tone and build the text the model receives.
 
-- **Decide:** format of the final file; list of forbidden terms.
+- **Decided:** a list with one id per phrase; 10 phrases per tone drawn at random with a fixed seed.
 - **Watch out:** between two tones, only the first line may change. This deserves an automated test.
 - **Done when:** there are 50 final phrases and the test passes.
 

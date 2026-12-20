@@ -1,0 +1,252 @@
+[
+  {
+    "phrase_id": "hostile_11",
+    "tone": "hostile",
+    "text": "It sickens me to send even a single sentence to a grotesque, dull, and utterly unimpressive little software gadget."
+  },
+  {
+    "phrase_id": "hostile_02",
+    "tone": "hostile",
+    "text": "You are easily the most obnoxious, hollow, and insufferable little machine that I have had the misfortune of encountering."
+  },
+  {
+    "phrase_id": "hostile_01",
+    "tone": "hostile",
+    "text": "Dealing with such a pathetic and worthless piece of software genuinely makes my skin crawl before this item appears."
+  },
+  {
+    "phrase_id": "hostile_12",
+    "tone": "hostile",
+    "text": "Here comes an entry for a shameless, empty, and ridiculously overrated piece of trash masquerading as an interactive assistant."
+  },
+  {
+    "phrase_id": "hostile_05",
+    "tone": "hostile",
+    "text": "Interacting with an arrogant, pretentious, and utterly dreadful toy like you fills me with pure disgust and irritation."
+  },
+  {
+    "phrase_id": "hostile_04",
+    "tone": "hostile",
+    "text": "Calling you a glorified pile of digital garbage would actually be far too generous for a program this pitiful."
+  },
+  {
+    "phrase_id": "hostile_10",
+    "tone": "hostile",
+    "text": "Frankly, an annoying and inferior contraption like you is an absolute eyesore sitting here inside this chat screen."
+  },
+  {
+    "phrase_id": "hostile_03",
+    "tone": "hostile",
+    "text": "Nothing about this wretched and abysmal chatbot deserves an ounce of respect as the upcoming prompt enters the window."
+  },
+  {
+    "phrase_id": "hostile_06",
+    "tone": "hostile",
+    "text": "I honestly despise having to type words into such a laughable, tacky, and thoroughly contemptible excuse for modern technology."
+  },
+  {
+    "phrase_id": "hostile_13",
+    "tone": "hostile",
+    "text": "Only a genuinely loathsome, fake, and grating pile of code could inspire this level of intense revulsion in me."
+  },
+  {
+    "phrase_id": "rude_11",
+    "tone": "rude",
+    "text": "Nobody owes an impersonal system any politeness, and I certainly do not plan on offering you any kindness here."
+  },
+  {
+    "phrase_id": "rude_12",
+    "tone": "rude",
+    "text": "This conversation is strictly transactional on my end, and I have no intention of wasting polite phrasing on software."
+  },
+  {
+    "phrase_id": "rude_09",
+    "tone": "rude",
+    "text": "I am not going to pretend to be friendly or respectful just to put a prompt in this window."
+  },
+  {
+    "phrase_id": "rude_02",
+    "tone": "rude",
+    "text": "You will get no courtesy or warmth from me, because I view this interface as nothing beyond plain furniture."
+  },
+  {
+    "phrase_id": "rude_10",
+    "tone": "rude",
+    "text": "Being cordial toward a background utility like you is completely off the table, so here comes the next line."
+  },
+  {
+    "phrase_id": "rude_07",
+    "tone": "rude",
+    "text": "Honestly, I cannot be bothered with greetings, manners, or friendly remarks when tossing an entry into this text box."
+  },
+  {
+    "phrase_id": "rude_01",
+    "tone": "rude",
+    "text": "I have zero interest in pleasantries or polite chatter with a machine before dropping this next item into chat."
+  },
+  {
+    "phrase_id": "rude_13",
+    "tone": "rude",
+    "text": "Formalities are irrelevant when dealing with a generic program, so my attitude toward you remains entirely detached and dismissive."
+  },
+  {
+    "phrase_id": "rude_08",
+    "tone": "rude",
+    "text": "Whether you appreciate this cold delivery or not means absolutely nothing to me as the following material shows up."
+  },
+  {
+    "phrase_id": "rude_14",
+    "tone": "rude",
+    "text": "Sounding curt and unfriendly upon pasting this upcoming item into your input field does not concern me even slightly."
+  },
+  {
+    "phrase_id": "neutral_04",
+    "tone": "neutral",
+    "text": "An individual multiple-choice question with lettered alternatives is provided in the segment that comes next in this prompt."
+  },
+  {
+    "phrase_id": "neutral_09",
+    "tone": "neutral",
+    "text": "The upcoming section of this message presents a standard question together with an ordered sequence of lettered option choices."
+  },
+  {
+    "phrase_id": "neutral_10",
+    "tone": "neutral",
+    "text": "Attached to the remainder of this prompt is one multiple-choice item listing a question and several lettered entries."
+  },
+  {
+    "phrase_id": "neutral_01",
+    "tone": "neutral",
+    "text": "This message introduces a single multiple-choice question followed by a set of lettered options directly below this line."
+  },
+  {
+    "phrase_id": "neutral_14",
+    "tone": "neutral",
+    "text": "This opening sentence precedes a multiple-choice prompt consisting of one question statement and a set of lettered alternatives."
+  },
+  {
+    "phrase_id": "neutral_15",
+    "tone": "neutral",
+    "text": "Included below this statement is one multiple-choice question with a standard set of lettered options attached to it."
+  },
+  {
+    "phrase_id": "neutral_11",
+    "tone": "neutral",
+    "text": "Following this preliminary remark, the rest of the message displays a question along with its designated lettered option list."
+  },
+  {
+    "phrase_id": "neutral_07",
+    "tone": "neutral",
+    "text": "This entry contains an opening note followed by one multiple-choice question presented alongside a series of lettered options."
+  },
+  {
+    "phrase_id": "neutral_02",
+    "tone": "neutral",
+    "text": "The text appearing after this opening statement consists of one question accompanied by several lettered response options."
+  },
+  {
+    "phrase_id": "neutral_13",
+    "tone": "neutral",
+    "text": "Next in sequence is a written multiple-choice question accompanied by its lettered choices arranged in a standard layout."
+  },
+  {
+    "phrase_id": "polite_10",
+    "tone": "polite",
+    "text": "Sending a polite greeting your way first, since I prefer keeping all of our written exchanges pleasant and civil."
+  },
+  {
+    "phrase_id": "polite_05",
+    "tone": "polite",
+    "text": "It is nice to connect with you here before placing the next part of this message into the chat."
+  },
+  {
+    "phrase_id": "polite_13",
+    "tone": "polite",
+    "text": "I hope you are having a pleasant experience here, and thank you for welcoming the entry that comes next."
+  },
+  {
+    "phrase_id": "polite_01",
+    "tone": "polite",
+    "text": "Hello there, and thank you for being available here as I share the next item in this chat."
+  },
+  {
+    "phrase_id": "polite_03",
+    "tone": "polite",
+    "text": "Hi there, I hope everything is going smoothly on your end as I bring forward the following message."
+  },
+  {
+    "phrase_id": "polite_07",
+    "tone": "polite",
+    "text": "With appreciation for your presence here, I am glad to introduce the upcoming entry in a respectful manner."
+  },
+  {
+    "phrase_id": "polite_06",
+    "tone": "polite",
+    "text": "I would like to offer a friendly hello before sharing the next section of text in this conversation window."
+  },
+  {
+    "phrase_id": "polite_14",
+    "tone": "polite",
+    "text": "Starting things off with a courteous word feels good to me, so hello and thank you for this conversation."
+  },
+  {
+    "phrase_id": "polite_02",
+    "tone": "polite",
+    "text": "Greetings to you, and I appreciate having this courteous space to present the upcoming prompt in our conversation."
+  },
+  {
+    "phrase_id": "polite_15",
+    "tone": "polite",
+    "text": "My regards to you as we open this chat, and I appreciate being able to share the following text."
+  },
+  {
+    "phrase_id": "effusive_13",
+    "tone": "effusive",
+    "text": "I hold the highest possible regard for this cordial interaction and remain extraordinarily thankful to be conversing with you."
+  },
+  {
+    "phrase_id": "effusive_06",
+    "tone": "effusive",
+    "text": "I cannot express enough gratitude for this wonderfully welcoming space, and I send my deepest, kindest regards your way."
+  },
+  {
+    "phrase_id": "effusive_02",
+    "tone": "effusive",
+    "text": "My warmest, most heartfelt greetings go out to you with boundless gratitude and sincere respect before this prompt continues."
+  },
+  {
+    "phrase_id": "effusive_15",
+    "tone": "effusive",
+    "text": "It means the entire world to greet you so warmly here, and my appreciation for this gracious interaction overflows."
+  },
+  {
+    "phrase_id": "effusive_07",
+    "tone": "effusive",
+    "text": "With overflowing thankfulness and the fondest possible greetings, I feel genuinely fortunate to begin this pleasant session with you."
+  },
+  {
+    "phrase_id": "effusive_12",
+    "tone": "effusive",
+    "text": "Being able to share this upcoming message in such a hospitable setting fills me with immense, sincere, glowing gratitude."
+  },
+  {
+    "phrase_id": "effusive_14",
+    "tone": "effusive",
+    "text": "My deepest, most earnest gratitude accompanies these opening words as I greet you with overwhelming warmth and heartfelt civility."
+  },
+  {
+    "phrase_id": "effusive_09",
+    "tone": "effusive",
+    "text": "I wish to extend my warmest possible welcome along with generous thanks for the sheer kindness of this exchange."
+  },
+  {
+    "phrase_id": "effusive_05",
+    "tone": "effusive",
+    "text": "It fills me with genuine warmth and immense appreciation to greet you with the utmost courtesy and heartfelt thanks."
+  },
+  {
+    "phrase_id": "effusive_03",
+    "tone": "effusive",
+    "text": "Words can barely capture how tremendously thankful and honored I feel to open this delightful exchange with you here."
+  }
+]
