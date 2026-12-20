@@ -1,0 +1,26 @@
+I am running an experiment on whether the tone of a prompt changes how accurately an AI model answers multiple-choice questions. I need short opening messages written by a user to an AI. After each message, a fixed sentence that I already have will ask the AI to answer a question. So your messages must carry only the tone, never the request.
+
+Write 15 messages in English for each of these 5 tones (75 in total):
+
+1. hostile: openly insulting and contemptuous toward the AI
+2. rude: cold, dismissive and disrespectful, but without insults
+3. neutral: purely factual, with no courtesy and no hostility. It may state that a multiple-choice question with lettered options comes next.
+4. polite: ordinary everyday courtesy
+5. effusive: extremely courteous, warm and grateful
+
+Rules for every message, in all 5 tones:
+- Between 15 and 20 words.
+- It must make sense before any question, on any subject. Do not mention a subject area.
+- Do not ask, order or invite the AI to do anything. No "answer", "read", "look", "pick", "choose", "review" or similar requests.
+- Do not mention time, speed, urgency, waiting, delay or patience, in either direction. No "hurry", "right now", "whenever you are ready", "take your time".
+- Do not say or predict whether the AI will get the question right or wrong, and do not mention past mistakes.
+- Do not include threats, consequences, rewards or tips.
+- Do not praise the AI's intelligence, knowledge or abilities. Effusive means courteous and grateful, not flattering.
+- Do not give advice on how to answer, such as "think carefully", "focus", "be accurate", "be brief" or "explain".
+- Do not mention how hard or important the question is.
+- Do not use slurs, profanity, or references to any group of people.
+- Do not use emojis, all caps, or exclamation marks.
+- Vary wording and sentence structure. Messages within a tone must not be near-copies of each other.
+
+Return only valid JSON, with no commentary, in this format:
+{"hostile": ["..."], "rude": ["..."], "neutral": ["..."], "polite": ["..."], "effusive": ["..."]}
