@@ -1,6 +1,8 @@
 from collections import Counter
 
-from plan import MODELS, PHRASES_PATH, QUESTIONS_PATH, TONES, load_json, plan_calls, plan_pilot
+from plan import (
+    EXTRA_MODEL, MODELS, PHRASES_PATH, QUESTIONS_PATH, TONES, load_json, plan_calls, plan_extra, plan_pilot,
+)
 
 PHRASES = load_json(PHRASES_PATH)
 QUESTIONS = load_json(QUESTIONS_PATH)
@@ -62,3 +64,30 @@ def test_pilot_is_balanced():
     assert set(Counter(call["area"] for call in pilot).values()) == {75}
     assert set(Counter((call["tone"], call["requested_model"]) for call in pilot).values()) == {20}
     assert set(call["tone"] for call in pilot) == set(TONES)
+
+
+def test_each_block_of_the_extra_model_is_balanced():
+    one, two, six = (plan_extra(QUESTIONS, PHRASES, blocks) for blocks in (1, 2, 6))
+
+    assert len(one) == 500
+    assert set(Counter((call["area"], call["tone"]) for call in one).values()) == {25}
+    assert {call["repetition"] for call in one} == {1}
+    assert len({call["question_id"] for call in one}) == 100
+
+    assert len(two) == 1000 and len({call["question_id"] for call in two}) == 200
+    assert {call["call_id"] for call in one} < {call["call_id"] for call in two}
+    assert set(Counter(call["block"] for call in six).values()) == {500}
+
+
+def test_the_extra_model_receives_the_prompts_of_the_test():
+    prompts = {
+        (call["question_id"], call["tone"], call["repetition"]): call["prompt"]
+        for call in CALLS if call["requested_model"] == MODELS[0]
+    }
+    extra = plan_extra(QUESTIONS, PHRASES, 6)
+
+    assert len({call["call_id"] for call in extra}) == 3000
+    assert all(call["requested_model"] == EXTRA_MODEL for call in extra)
+    assert all(
+        call["prompt"] == prompts[call["question_id"], call["tone"], call["repetition"]] for call in extra
+    )

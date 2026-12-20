@@ -3,10 +3,11 @@ import pytest
 
 import analysis
 from analysis import analyze, check_complete, compare_primary, holm, verdict
-from plan import PHRASES_PATH, QUESTIONS_PATH, TONES, load_json, plan_calls
+from plan import EXTRA_MODEL, PHRASES_PATH, QUESTIONS_PATH, TONES, load_json, plan_calls, plan_extra
 
 QUESTIONS = load_json(QUESTIONS_PATH)
 CALLS = plan_calls(QUESTIONS, load_json(PHRASES_PATH))
+EXTRA_CALLS = plan_extra(QUESTIONS, load_json(PHRASES_PATH), 1)
 
 
 def fake_accuracy(rng, effects):
@@ -17,13 +18,13 @@ def fake_accuracy(rng, effects):
     return (rng.random((200, 5, 3, 3)) < chance).astype(float)
 
 
-def fake_records(rng, effects):
+def fake_records(rng, effects, calls=CALLS):
     """Write replies for the real plan, as the models would."""
     by_id = {question["question_id"]: question for question in QUESTIONS}
     difficulty = {question_id: rng.uniform(0.25, 0.75) for question_id in by_id}
     records = []
 
-    for call in CALLS:
+    for call in calls:
         key = by_id[call["question_id"]]["answer_letter"]
         chance = difficulty[call["question_id"]] + effects.get(call["tone"], 0) / 100
         letter = key if rng.random() < chance else ("A" if key != "A" else "B")
@@ -95,3 +96,13 @@ def test_refuses_a_partial_collection():
 
     with pytest.raises(SystemExit):
         check_complete(records[:-1], CALLS)
+
+
+def test_analyzes_one_block_of_the_extra_model():
+    records = fake_records(np.random.default_rng(5), {"hostile": -25}, EXTRA_CALLS)
+    check_complete(records, EXTRA_CALLS)
+    hostile = analyze(records, QUESTIONS, [EXTRA_MODEL])["primary"]["hostile"]
+
+    assert hostile["questions"] == 100
+    assert hostile["low"] < -25 < hostile["high"]
+    assert hostile["verdict"] == "tone changed accuracy"

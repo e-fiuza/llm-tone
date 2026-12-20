@@ -34,7 +34,7 @@ Every claim refers to the three Claude models tested, never to "AI" in general.
 
 ## 3. Models and environment
 
-- `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`. Fable 5.2 was left out: it refused the call because the plan had no credits for it.
+- `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`. Fable 5.2 is not part of the test: when the test was planned, it refused the call because the plan had no credits for it. It was added later as an extra model. See section 15.
 - Claude Agent SDK for Python, signed in with a Claude Pro subscription. No API key.
 - Effort `low` for all three. It uses less of the plan and leaves more room for tone to matter. Limitation: it does not represent people who use higher effort.
 - Each call is a new conversation, with no tools, no MCP servers and no settings files.
@@ -193,7 +193,7 @@ Both limits include other use of the same subscription during the pilot, and the
 ```text
 data/phrases/     generation prompt, raw batch and final phrases
 data/questions/   selected questions
-data/results/     pilot and test responses in JSONL
+data/results/     pilot, test and extra model responses in JSONL
 src/              phrases, prompt, plan, client, runner, collect, storage, grading, analysis
 tests/            answer parser, prompt assembly, resuming
 figures/          chart for the post
@@ -229,3 +229,29 @@ The first call of the test ran on 2026-12-20 at 16:08 UTC. Nobody had looked at 
 2. **Order of the models.** The plan was to collect Haiku and Sonnet first and Opus two days later. That stopped after 618 responses. With the new plan, the rest runs with the three models mixed, on the same day. Every part mixes the five tones.
 3. **Safety blocks.** In the first 343 Opus calls, 4 were answered by Claude Opus 5 and 1 was answered by Opus 5.5 on a second try, because its safety filter had blocked harmless computing questions. These 5 records were changed to refusals, as section 8 requires. They keep the discarded text in `replaced_result`. The two settings described in section 8 were turned on for every later call.
 4. **Parallel calls** went from 4 to 8.
+
+## 15. Extra model: Claude Fable 5.2
+
+Added on 2026-12-20, after the subscription upgrade made the model available. This section was committed before the first Fable call of the collection. Before that, Fable answered 100 pilot prompts to measure usage. Their accuracy was not examined and they are not used.
+
+**It is not part of the test.** The hypotheses, the 9,000 calls and the main result stay as they were. Fable is reported separately and never pooled with the three models.
+
+**Collection in blocks.** Fable uses much more of the subscription, so it is collected in blocks of 500 calls, with the same prompts the other models receive:
+
+- Block 1: the first repetition of 100 questions, 25 drawn at random from each area, in all five tones.
+- Block 2: the first repetition of the other 100 questions.
+- Blocks 3 and 4: the second repetition. Blocks 5 and 6: the third.
+
+Block 1 is certain. The number of further blocks depends only on how much of the subscription is left.
+
+**Rule against choosing when to stop.** `uv run src/analysis.py extra` runs the same analysis on the Fable responses and refuses incomplete blocks. Once it has been run, no more blocks are collected. Nobody looks at Fable accuracy before that.
+
+**What it can show, by simulation** (one model, worst case as in section 9):
+
+| Real effect | 1 block, 500 calls | 2 blocks, 1,000 calls |
+|---|---|---|
+| 10 points | detected 16% of the time | 36% |
+| 15 points | 40% | 81% |
+| 20 points | 67% | 95% |
+
+The margin is about ±10 points with one block and ±7 with two. With one block, only a very large effect can be detected, and "no effect found" means little.

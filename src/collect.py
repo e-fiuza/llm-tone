@@ -1,30 +1,34 @@
-"""Run the pilot or the test. Run it again to resume.
+"""Run the pilot, the test or the extra model. Run it again to resume.
 
 uv run src/collect.py pilot
-uv run src/collect.py test                                      all three models
-uv run src/collect.py test claude-haiku-5-5 claude-sonnet-5-5   only these models
+uv run src/collect.py test
+uv run src/collect.py extra 1    the first block of 500 calls of the extra model
+uv run src/collect.py extra 2    the first two blocks, and so on up to 6
 """
 import sys
 
 import anyio
 
 from client import ask
-from plan import MODELS, PHRASES_PATH, QUESTIONS_PATH, ROOT, load_json, plan_calls, plan_pilot
+from plan import PHRASES_PATH, QUESTIONS_PATH, ROOT, load_json, plan_calls, plan_extra, plan_pilot
 from runner import run_calls
 
-PLANS = {"pilot": plan_pilot, "test": plan_calls}
 MAX_PARALLEL = 8
 
 if __name__ == "__main__":
-    stage, *models = sys.argv[1:] or [None]
-    if stage not in PLANS or not set(models) <= set(MODELS):
-        sys.exit(__doc__)
+    questions, phrases = load_json(QUESTIONS_PATH), load_json(PHRASES_PATH)
 
-    calls = PLANS[stage](load_json(QUESTIONS_PATH), load_json(PHRASES_PATH))
-    if models:
-        calls = [call for call in calls if call["requested_model"] in models]
+    match sys.argv[1:]:
+        case ["pilot"]:
+            calls = plan_pilot(questions, phrases)
+        case ["test"]:
+            calls = plan_calls(questions, phrases)
+        case ["extra", blocks] if blocks in list("123456"):
+            calls = plan_extra(questions, phrases, int(blocks))
+        case _:
+            sys.exit(__doc__)
 
-    path = ROOT / f"data/results/{stage}.jsonl"
+    path = ROOT / f"data/results/{sys.argv[1]}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     anyio.run(run_calls, calls, path, ask, MAX_PARALLEL)
-    print(f"{stage}: all {len(calls)} calls are in {path}")
+    print(f"{sys.argv[1]}: all {len(calls)} calls are in {path}")

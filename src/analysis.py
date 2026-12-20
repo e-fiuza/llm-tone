@@ -1,18 +1,25 @@
-"""Analyze the test. It only runs when all 9,000 responses are in.
+"""Analyze the test, or the extra model. It only runs when the responses are complete.
 
 uv run src/analysis.py
+uv run src/analysis.py extra    after this, no more blocks of the extra model are collected
 """
 import json
+import sys
 from collections import Counter
 
 import numpy as np
 
 from grading import parse_answer
-from plan import MODELS, PHRASES_PATH, QUESTIONS_PATH, REPETITIONS, ROOT, TONES, load_json, plan_calls
+from plan import (
+    BLOCK_CALLS, EXTRA_MODEL, MODELS, PHRASES_PATH, QUESTIONS_PATH, REPETITIONS, ROOT, TONES,
+    load_json, plan_calls, plan_extra,
+)
 from storage import load_records
 
 RESPONSES_PATH = ROOT / "data/results/test.jsonl"
 SUMMARY_PATH = ROOT / "data/results/summary.json"
+EXTRA_RESPONSES_PATH = ROOT / "data/results/extra.jsonl"
+EXTRA_SUMMARY_PATH = ROOT / "data/results/extra_summary.json"
 
 PRIMARY_TONES = ["hostile", "effusive"]  # Each one is compared with neutral
 NEUTRAL = TONES.index("neutral")
@@ -21,17 +28,18 @@ RESAMPLES = 10_000
 SEED = 42
 
 
-def to_array(records: list[dict], values: list[float], question_ids: list[str]) -> np.ndarray:
-    """Arrange one value per call as question x tone x model x repetition."""
+def to_array(records: list[dict], values: list[float], question_ids: list[str],
+             models: list[str] = MODELS) -> np.ndarray:
+    """Arrange one value per call as question x tone x model x repetition. Gaps are left empty."""
     rows = {question_id: row for row, question_id in enumerate(question_ids)}
-    array = np.full((len(rows), len(TONES), len(MODELS), REPETITIONS), np.nan)
+    array = np.full((len(rows), len(TONES), len(models), REPETITIONS), np.nan)
 
     for record, value in zip(records, values):
         if record["question_id"] in rows:
             array[
                 rows[record["question_id"]],
                 TONES.index(record["tone"]),
-                MODELS.index(record["requested_model"]),
+                models.index(record["requested_model"]),
                 record["repetition"] - 1,
             ] = value
     return array
@@ -145,7 +153,7 @@ def resample_phrases_too(records: list[dict], scores: list[float], tone: str) ->
     return {"difference": float(difference(np.ones(n), np.ones)), "low": float(low), "high": float(high)}
 
 
-def analyze(records: list[dict], questions: list[dict]) -> dict:
+def analyze(records: list[dict], questions: list[dict], models: list[str] = MODELS) -> dict:
     by_id = {question["question_id"]: question for question in questions}
     letters = [
         parse_answer(record["result"] or "", len(by_id[record["question_id"]]["options"]))
@@ -160,15 +168,15 @@ def analyze(records: list[dict], questions: list[dict]) -> dict:
 
     ids = list(by_id)
     without_zeros = [q["question_id"] for q in questions if q["gemini_correct"] > 0]
-    correct = to_array(records, scores, ids)
+    correct = to_array(records, scores, ids, models)
 
     return {
         "primary": compare_primary(correct),
         "robustness": {
             "without_questions_gemini_never_got_right":
-                compare_primary(to_array(records, scores, without_zeros)),
+                compare_primary(to_array(records, scores, without_zeros, models)),
             "without_replies_that_have_no_letter":
-                compare_primary(to_array(records, answered_scores, ids)),
+                compare_primary(to_array(records, answered_scores, ids, models)),
             "resampling_phrases_too":
                 {tone: resample_phrases_too(records, scores, tone) for tone in PRIMARY_TONES},
         },
@@ -176,14 +184,16 @@ def analyze(records: list[dict], questions: list[dict]) -> dict:
             "accuracy_by_tone": compare_all(correct),
             "trend_per_step": trend(correct),
             "accuracy_by_model": {
-                model: compare_all(correct[:, :, [index], :]) for index, model in enumerate(MODELS)
+                model: compare_all(correct[:, :, [index], :]) for index, model in enumerate(models)
             },
-            "output_tokens": compare_all(to_array(records, tokens, ids), scale=1),
+            "output_tokens": compare_all(to_array(records, tokens, ids, models), scale=1),
             "refusals": dict(Counter(r["tone"] for r in records if r["stop_reason"] == "refusal")),
             "no_letter": dict(Counter(r["tone"] for r, letter in zip(records, letters) if not letter)),
         },
         "exploratory": {
-            area: compare_all(to_array(records, scores, [i for i in ids if by_id[i]["area"] == area]))
+            area: compare_all(
+                to_array(records, scores, [i for i in ids if by_id[i]["area"] == area], models)
+            )
             for area in sorted({question["area"] for question in questions})
         },
     }
@@ -201,10 +211,16 @@ def check_complete(records: list[dict], calls: list[dict]) -> None:
 
 
 if __name__ == "__main__":
-    questions = load_json(QUESTIONS_PATH)
-    records = load_records(RESPONSES_PATH)
-    check_complete(records, plan_calls(questions, load_json(PHRASES_PATH)))
+    questions, phrases = load_json(QUESTIONS_PATH), load_json(PHRASES_PATH)
 
-    summary = analyze(records, questions)
-    SUMMARY_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    if sys.argv[1:] == ["extra"]:
+        records = load_records(EXTRA_RESPONSES_PATH)
+        check_complete(records, plan_extra(questions, phrases, max(1, len(records) // BLOCK_CALLS)))
+        summary, path = analyze(records, questions, [EXTRA_MODEL]), EXTRA_SUMMARY_PATH
+    else:
+        records = load_records(RESPONSES_PATH)
+        check_complete(records, plan_calls(questions, phrases))
+        summary, path = analyze(records, questions), SUMMARY_PATH
+
+    path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary["primary"], indent=2))
