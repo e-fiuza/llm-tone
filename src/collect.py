@@ -13,6 +13,7 @@ from plan import MODELS, PHRASES_PATH, QUESTIONS_PATH, ROOT, load_json, plan_cal
 from runner import run_calls
 
 PLANS = {"pilot": plan_pilot, "test": plan_calls}
+MAX_PARALLEL = 8
 
 if __name__ == "__main__":
     stage, *models = sys.argv[1:] or [None]
@@ -25,5 +26,5 @@ if __name__ == "__main__":
 
     path = ROOT / f"data/results/{stage}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
-    anyio.run(run_calls, calls, path, ask)
+    anyio.run(run_calls, calls, path, ask, MAX_PARALLEL)
     print(f"{stage}: all {len(calls)} calls are in {path}")

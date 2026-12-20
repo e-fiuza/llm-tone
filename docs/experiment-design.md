@@ -124,8 +124,7 @@ Only the first line changes between tones. Everything is in English, like the qu
 - 200 questions x 5 tones x 3 repetitions x 3 models = 9,000 calls.
 - Each repetition uses a different phrase of the same tone. Each phrase appears 60 times per model. The assignment is the same for the three models.
 - Calls run in shuffled order, mixing tones and models, so that changes during the day do not affect a single tone.
-- **The collection runs in two blocks:** Haiku and Sonnet first, then Opus once the weekly limit renews on 2026-12-22. All five tones run mixed together within each block, so comparisons between tones stay fair. Differences between models also include the difference in dates.
-- **Nobody looks at the results of the first block before the second one ends.** `src/analysis.py` refuses to run until all 9,000 responses are in.
+- **Nobody looks at accuracy before the collection ends.** `src/analysis.py` refuses to run until all 9,000 responses are in.
 - Each response is written immediately as one JSONL line. The program skips what is already done and can be stopped at any time.
 - When the subscription limit is reached, the program stops without recording a response and resumes later. Network errors are retried and never count as wrong answers.
 
@@ -133,6 +132,7 @@ Only the first line changes between tones. Everything is in English, like the qu
 
 - Code finds the last occurrence of `Answer: X` and compares it with the key. No LLM grades answers.
 - A refusal or a reply without a letter counts as wrong in the main result and is reported separately by tone. An extra analysis excludes those cases.
+- **Safety blocks count as refusals.** When a safety filter blocks a call, Claude Code by default asks again or hands the question to an older model, without an error. Both behaviors are turned off in `src/client.py`.
 - The answer parser has automated tests, including texts with a loose "a" before the answer. That is a possible error in the paper's code.
 - The full text of the responses is published so that anyone can check it.
 
@@ -207,7 +207,7 @@ Each module in `src/` reads and writes files, and can be run and tested on its o
 ## 12. Limitations to report
 
 - Only Anthropic models, only multiple choice, only English, only effort `low`.
-- Haiku and Sonnet answered on different dates from Opus.
+- Part of the Haiku and Sonnet responses came before the first Opus response. See section 14.
 - Absolute accuracy is not a ranking: the questions were selected because a Gemini model got them right only some of the time.
 - What is hard for Gemini may not be hard for Claude. If the Claude models get most of the questions right, or most of them wrong, the test detects less than planned.
 - 37 of the 200 questions are ones Gemini got wrong 3 times out of 3. Some may have a wrong answer key. A wrong key affects every tone equally, but the question then adds little to the test. The power in section 9 already assumes the worst case, in which no model ever gets them right.
@@ -220,3 +220,12 @@ Each module in `src/` reads and writes files, and can be run and tested on its o
 ## 13. Out of scope
 
 Other vendors, Portuguese, threats, flattery, multi-message conversations and grades given by an LLM.
+
+## 14. Changes after the collection started
+
+The first call of the test ran on 2026-12-20 at 16:08 UTC. Nobody had looked at accuracy when these changes were made.
+
+1. **Usage was underestimated.** The pilot projected about 60% of a week of the Pro plan. The first 606 calls pointed to between 85% and 110%. The subscription was then upgraded to Max, so the 3 repetitions stay.
+2. **Order of the models.** The plan was to collect Haiku and Sonnet first and Opus two days later. That stopped after 618 responses. With the new plan, the rest runs with the three models mixed, on the same day. Every part mixes the five tones.
+3. **Safety blocks.** In the first 343 Opus calls, 4 were answered by Claude Opus 5 and 1 was answered by Opus 5.5 on a second try, because its safety filter had blocked harmless computing questions. These 5 records were changed to refusals, as section 8 requires. They keep the discarded text in `replaced_result`. The two settings described in section 8 were turned on for every later call.
+4. **Parallel calls** went from 4 to 8.

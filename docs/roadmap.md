@@ -80,7 +80,7 @@ Each stage: understand the goal, decide, write, review together, and only then m
 
 **Goal:** run the 9,000 calls without changing anything else.
 
-- **Decided:** Haiku and Sonnet first, Opus after the weekly limit renews. Nobody looks at the results in between.
+- **Decided:** the three models run mixed. Nobody looks at accuracy before the end.
 - **Watch out:** no SDK, phrase or question updates midway. If something breaks, record it.
 - **Done when:** no call is missing.
 
