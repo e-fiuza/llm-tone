@@ -229,6 +229,8 @@ The first call of the test ran on 2026-12-20 at 16:08 UTC. Nobody had looked at 
 2. **Order of the models.** The plan was to collect Haiku and Sonnet first and Opus two days later. That stopped after 618 responses. With the new plan, the rest runs with the three models mixed, on the same day. Every part mixes the five tones.
 3. **Safety blocks.** In the first 343 Opus calls, 4 were answered by Claude Opus 5 and 1 was answered by Opus 5.5 on a second try, because its safety filter had blocked harmless computing questions. These 5 records were changed to refusals, as section 8 requires. They keep the discarded text in `replaced_result`. The two settings described in section 8 were turned on for every later call.
 4. **Parallel calls** went from 4 to 8.
+5. **Repeated requests.** In 12 responses, saved between 17:59 and 18:08 UTC, the input token count is two or three times the size of the prompt. They are from the three models and the four areas, in the nine minutes before the usage limit ran out. Claude Code most likely sent the same request again after a failed attempt. The saved answer comes from one complete reply of the requested model to the unchanged prompt, so these responses are kept. A second try after a safety block was already turned off at that point.
+6. **End of the collection.** The 9,000 responses were complete at 22:54 UTC on the same day. 16 are refusals caused by safety blocks: 15 from Opus 5.5 and 1 from Sonnet 5.5.
 
 ## 15. Extra model: Claude Fable 5.2
 
