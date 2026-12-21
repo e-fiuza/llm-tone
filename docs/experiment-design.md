@@ -257,3 +257,10 @@ Block 1 is certain. The number of further blocks depends only on how much of the
 | 20 points | 67% | 95% |
 
 The margin is about ±10 points with one block and ±7 with two. With one block, only a very large effect can be detected, and "no effect found" means little.
+
+**What was collected.** All six blocks, 3,000 responses, between 2026-12-20 22:55 UTC and 2026-12-21 13:04 UTC. This paragraph was written before the Fable analysis ran.
+
+- Block 1 used less of the subscription than expected, so the other five blocks were collected. Only usage was examined to decide this, not accuracy.
+- Block 1 stopped at 411 responses when the program was interrupted, and was resumed from there. Blocks 2 to 6 then ran mixed, in one shuffled order.
+- Every response came from `claude-fable-5-2`. There are no refusals, no cached tokens and no repeated requests.
+- With six blocks, Fable has as much data as each of the three models. The column "One model" in section 9 applies: a margin of about ±4 points.

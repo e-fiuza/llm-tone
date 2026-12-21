@@ -76,11 +76,11 @@ Each stage: understand the goal, decide, write, review together, and only then m
   - There are 200 questions, not 9,000 independent observations. Getting this wrong creates false certainty.
 - **Done when:** both checks work and the plan is committed before collection.
 
-## 9. Collection
+## 9. Collection (done)
 
 **Goal:** run the 9,000 calls without changing anything else.
 
-- **Decided:** the three models run mixed. Nobody looks at accuracy before the end. Fable 5.2 is an extra model, collected in blocks of 500 calls.
+- **Decided:** the three models run mixed. Nobody looks at accuracy before the end. Fable 5.2 is an extra model, collected in blocks of 500 calls. All six blocks were collected, 3,000 calls.
 - **Watch out:** no SDK, phrase or question updates midway. If something breaks, record it.
 - **Done when:** no call is missing.
 
